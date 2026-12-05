@@ -1,0 +1,6 @@
+{
+  "name": "Simulasi Jadual Waktu Sekolah",
+  "description": "Kalkulator kredit jam setahun, bilangan waktu PdP seminggu KSSR & KSSM, model jadual 2 fasa, dan simulasi jadual waktu sekolah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
