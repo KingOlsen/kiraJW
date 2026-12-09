@@ -17,7 +17,7 @@ import { SkCalculatorView } from './components/SkCalculatorView';
 import { TimetableSimulatorView } from './components/TimetableSimulatorView';
 import { WeekDeductionView } from './components/WeekDeductionView';
 import { MaintenanceView } from './components/MaintenanceView';
-import { buildCsvExport } from './utils/calculations';
+import { autoFillSkGrid, buildCsvExport, recommendSkPeriods } from './utils/calculations';
 
 const STORAGE_KEY = 'simulasi-jw-workspace-v1';
 const DEMO_REF_KEY = 'simulasi-jw-demo-ref-v1';
@@ -65,6 +65,7 @@ export default function App() {
     const defaultById = new Map(DEFAULT_SK_SUBJECTS.map((d) => [d.id, d]));
     const migrated = initialSource.skSubjects.map((s) => ({
       ...s,
+      name: s.id === 'ba' && s.name.trim().toUpperCase() === 'BAHASA ARAB' ? 'BA' : s.name,
       tahun1Periods:
         typeof s.tahun1Periods === 'number'
           ? s.tahun1Periods
@@ -97,14 +98,29 @@ export default function App() {
       if (!isV2 && defaultFixed && !existing.slots.some((s) => s.fixedSubject === defaultFixed.fixedSubject)) {
         nextSlots = [defaultFixed, ...existing.slots];
       }
-      return { ...existing, title: def.title, slots: nextSlots };
+      const nextCells = existing.cells.map((row) => {
+        const updatedRow: Record<string, string> = {};
+        for (const [k, v] of Object.entries(row)) {
+          updatedRow[k] = v === 'BAHASA ARAB' ? 'BA' : v;
+        }
+        return updatedRow;
+      });
+      return { ...existing, title: def.title, slots: nextSlots, cells: nextCells };
     });
   });
   const [activeGridId, setActiveGridId] = useState<TimetableGrid['id']>('sk-t1');
 
-  const [weekDeduction, setWeekDeduction] = useState<WeekDeductionState>(
-    initialSource?.weekDeduction ?? DEFAULT_WEEK_DEDUCTION
-  );
+  const [weekDeduction, setWeekDeduction] = useState<WeekDeductionState>(() => {
+    const base = initialSource?.weekDeduction ?? DEFAULT_WEEK_DEDUCTION;
+    return {
+      ...base,
+      items: base.items.map((item) =>
+        item.id === 'd1' && item.name === 'Peperiksaan LK2, LK3, LK5, LK6'
+          ? { ...item, name: 'Ujian & Peperiksaan' }
+          : item
+      ),
+    };
+  });
 
   const effectiveDefaults = useMemo(
     () => ({
@@ -150,7 +166,17 @@ export default function App() {
     weekDeduction,
   ]);
 
+  const handleSelectTab = (tab: AppTab) => {
+    if (tab === 'timetable' && activeTab !== 'timetable') {
+      setTimetables((prev) => prev.map((g) => autoFillSkGrid(g, skSubjects)));
+    }
+    setActiveTab(tab);
+  };
+
   const handleOpenTimetable = (gridId: TimetableGrid['id']) => {
+    if (activeTab !== 'timetable') {
+      setTimetables((prev) => prev.map((g) => autoFillSkGrid(g, skSubjects)));
+    }
     setActiveGridId(gridId);
     setActiveTab('timetable');
   };
@@ -177,8 +203,19 @@ export default function App() {
     );
   };
 
+  const handleWeeksChange = (nextWeeks: number) => {
+    setSkWeeks(nextWeeks);
+    setSkSubjects((prev) =>
+      prev.map((sub) => ({
+        ...sub,
+        tahap1Periods: recommendSkPeriods(sub.tahap1MinHours, nextWeeks, periodMinutes),
+        tahap2Periods: recommendSkPeriods(sub.tahap2MinHours, nextWeeks, periodMinutes),
+      }))
+    );
+  };
+
   const handleApplyWeeksToCalculators = (weeks: number) => {
-    setSkWeeks(weeks);
+    handleWeeksChange(weeks);
   };
 
   const handleSetCurrentAsDemo = () => {
@@ -245,22 +282,28 @@ export default function App() {
   const navItems: { id: AppTab; label: string }[] = [
     { id: 'sk', label: 'Kalkulator SK' },
     { id: 'maintenance', label: 'Selenggara Masa' },
-    { id: 'timetable', label: 'Jadual Waktu' },
+    { id: 'timetable', label: 'Simulasi Jadual Waktu' },
     { id: 'weeks', label: 'Minggu PdP' },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* 3-Zone Top Bar */}
-      <header className="no-print bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div className="min-h-screen flex flex-col bg-[#F2F2F7] text-[#1C1C1E] relative">
+      {/* Subtle iOS 27 Ambient Backdrop for Liquid Glass Refraction */}
+      <div
+        aria-hidden="true"
+        className="no-print pointer-events-none fixed inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top_left,rgba(0,122,255,0.08),transparent_55%),radial-gradient(ellipse_at_top_right,rgba(255,149,0,0.07),transparent_50%)]"
+      />
+
+      {/* 3-Zone Liquid Glass Top Bar */}
+      <header className="no-print bg-white/75 backdrop-blur-2xl border-b border-black/[0.07] shadow-[inset_0_-1px_0_rgba(255,255,255,0.6),0_2px_20px_rgba(0,0,0,0.04)] sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              setActiveTab('sk');
+              handleSelectTab('sk');
             }}
-            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+            className="text-base sm:text-lg font-bold tracking-[-0.02em] text-[#1C1C1E] whitespace-nowrap shrink-0 transition-opacity hover:opacity-80"
           >
             Simulasi Jadual Waktu
           </a>
@@ -272,14 +315,20 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`py-5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                  onClick={() => handleSelectTab(item.id)}
+                  className={`relative py-5 text-sm transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'border-blue-700 text-blue-700'
-                      : 'border-transparent text-slate-600 hover:text-slate-900'
+                      ? 'font-semibold text-[#007AFF]'
+                      : 'font-medium text-slate-600 hover:text-[#1C1C1E]'
                   }`}
                 >
                   {item.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#007AFF]"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -289,7 +338,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-full shadow-[0_2px_10px_rgba(0,122,255,0.28),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Eksport CSV</span>
@@ -297,19 +346,19 @@ export default function App() {
           </div>
         </div>
 
-        {/* Mobile Tab Strip */}
-        <div className="md:hidden border-t border-slate-200 px-4 py-2 flex items-center gap-2 overflow-x-auto">
+        {/* Mobile Segmented Tab Strip */}
+        <div className="md:hidden border-t border-black/[0.06] px-3 py-1.5 flex items-center gap-1 overflow-x-auto bg-white/50">
           {navItems.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 ${
+                onClick={() => handleSelectTab(item.id)}
+                className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all duration-150 whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-blue-700 text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    ? 'bg-[#007AFF] text-white shadow-xs'
+                    : 'text-slate-700 hover:bg-black/[0.05]'
                 }`}
               >
                 {item.label}
@@ -320,10 +369,10 @@ export default function App() {
       </header>
 
       {/* Main Content Viewport */}
-      <main id="top" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <main id="top" className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         <div className="no-print flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 text-balance">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[#1C1C1E] text-balance">
               {activeTab === 'sk' && 'Kiraan Bilangan Waktu Seminggu & Kredit Jam (SK)'}
               {activeTab === 'timetable' && 'Simulasi Grid Jadual Waktu Mingguan'}
               {activeTab === 'weeks' && 'Kiraan Penyingkiran Minggu Persekolahan'}
@@ -345,7 +394,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleSetCurrentAsDemo}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-blue-700 hover:text-blue-800 border border-blue-200 bg-blue-50 hover:bg-blue-100 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#007AFF] hover:text-[#0066D6] bg-white/85 hover:bg-white backdrop-blur-md border border-black/[0.08] rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <BookmarkCheck className="w-3.5 h-3.5" />
               <span>Set Data Semasa sebagai Demo</span>
@@ -354,7 +403,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleResetAll}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-300 bg-white hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 hover:text-[#1C1C1E] bg-white/85 hover:bg-white backdrop-blur-md border border-black/[0.08] rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{demoReference ? 'Muat Data Demo' : 'Set Semula Semua Data'}</span>
@@ -365,7 +414,7 @@ export default function App() {
                 type="button"
                 onClick={handleClearDemoReference}
                 title="Padam rujukan demo tersimpan dan guna tetapan asal sistem"
-                className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-red-700 border border-slate-200 bg-white hover:bg-red-50 rounded-md transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center px-3 py-2 text-xs font-medium text-slate-600 hover:text-red-600 bg-white/80 hover:bg-red-50 backdrop-blur-md border border-black/[0.08] rounded-full shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>Padam Demo</span>
               </button>
@@ -374,8 +423,8 @@ export default function App() {
         </div>
 
         {demoNotice && (
-          <div className="no-print bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-md px-4 py-2.5 flex items-center gap-2 text-xs font-medium">
-            <Check className="w-4 h-4 shrink-0" />
+          <div className="no-print ios-animate-in bg-emerald-50/90 backdrop-blur-xl border border-emerald-200/80 text-emerald-900 rounded-2xl px-4 py-3 flex items-center gap-2.5 text-xs font-medium shadow-[0_4px_16px_rgba(16,185,129,0.12)]">
+            <Check className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{demoNotice}</span>
           </div>
         )}
@@ -385,7 +434,7 @@ export default function App() {
             subjects={skSubjects}
             weeks={skWeeks}
             periodMinutes={periodMinutes}
-            onChangeWeeks={setSkWeeks}
+            onChangeWeeks={handleWeeksChange}
             onChangePeriodMinutes={setPeriodMinutes}
             onChangeSubjects={setSkSubjects}
             onOpenTimetable={handleOpenTimetable}
@@ -423,9 +472,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="no-print border-t border-slate-200 bg-white mt-auto">
+      <footer className="no-print relative z-10 border-t border-black/[0.06] bg-white/70 backdrop-blur-xl mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-          <span>Simulasi Jadual Waktu Sekolah · KSSR &amp; KSSM</span>
+          <span>Simulasi Jadual Waktu Sekolah · KSSR &amp; KSSM By - KingNothing</span>
           <span>Data disimpan secara automatik dalam pelayar anda</span>
         </div>
       </footer>

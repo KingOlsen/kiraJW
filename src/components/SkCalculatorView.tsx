@@ -140,10 +140,10 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Workspace Toolbar */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div className="bg-gradient-to-b from-[#FFA31F] to-[#FF9500] border border-[#E08300]/80 rounded-[22px] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_28px_-8px_rgba(255,149,0,0.35)] flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div className="flex flex-wrap items-center gap-4">
           <div>
-            <label htmlFor="sk-weeks" className="block text-xs font-medium text-slate-500 mb-1">
+            <label htmlFor="sk-weeks" className="block text-xs font-semibold text-slate-950 mb-1">
               Bil. Minggu PdP Setahun
             </label>
             <div className="flex items-center gap-2">
@@ -154,23 +154,23 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
                 max={52}
                 value={weeks}
                 onChange={(e) => onChangeWeeks(Math.max(1, Math.min(52, Number(e.target.value) || 1)))}
-                className="w-20 px-3 py-1.5 text-sm font-mono tabular-nums border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600"
+                className="w-20 px-3 py-1.5 text-sm font-mono tabular-nums border border-black/[0.1] bg-white/95 text-[#1C1C1E] rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/50 focus:border-[#007AFF] transition-all"
               />
-              <span className="text-xs text-slate-500">minggu</span>
+              <span className="text-xs font-semibold text-slate-950">minggu</span>
             </div>
           </div>
 
-          <div className="h-9 w-px bg-slate-200 hidden sm:block" />
+          <div className="h-9 w-px bg-black/[0.14] hidden sm:block" />
 
           <div>
-            <label htmlFor="sk-period-mins" className="block text-xs font-medium text-slate-500 mb-1">
+            <label htmlFor="sk-period-mins" className="block text-xs font-semibold text-slate-950 mb-1">
               Tempoh 1 Waktu
             </label>
             <select
               id="sk-period-mins"
               value={periodMinutes}
               onChange={(e) => onChangePeriodMinutes(Number(e.target.value))}
-              className="px-3 py-1.5 text-sm font-mono tabular-nums border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="px-3 py-1.5 text-sm font-mono tabular-nums border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/50 focus:border-[#007AFF] transition-all cursor-pointer"
             >
               <option value={30}>30 minit (2 waktu/jam)</option>
               <option value={35}>35 minit</option>
@@ -179,18 +179,18 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
             </select>
           </div>
 
-          <div className="h-9 w-px bg-slate-200 hidden sm:block" />
+          <div className="h-9 w-px bg-black/[0.14] hidden sm:block" />
 
           <div>
-            <span className="block text-xs font-medium text-slate-500 mb-1">Paparan Tahap</span>
-            <div className="inline-flex flex-wrap items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
+            <span className="block text-xs font-semibold text-slate-950 mb-1">Paparan Tahap</span>
+            <div className="inline-flex flex-wrap items-center p-1 bg-black/[0.1] backdrop-blur-sm rounded-[14px] border border-black/[0.06]">
               <button
                 type="button"
                 onClick={() => setStageFilter('all')}
-                className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-[10px] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   stageFilter === 'all'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#1C1C1E] shadow-[0_1px_3px_rgba(0,0,0,0.14)] font-semibold'
+                    : 'text-slate-950/85 hover:text-slate-950 hover:bg-white/30'
                 }`}
               >
                 Semua (3 Bahagian)
@@ -198,10 +198,10 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
               <button
                 type="button"
                 onClick={() => setStageFilter('y1')}
-                className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-[10px] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   stageFilter === 'y1'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#1C1C1E] shadow-[0_1px_3px_rgba(0,0,0,0.14)] font-semibold'
+                    : 'text-slate-950/85 hover:text-slate-950 hover:bg-white/30'
                 }`}
               >
                 Tahun 1
@@ -209,10 +209,10 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
               <button
                 type="button"
                 onClick={() => setStageFilter('t1')}
-                className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-[10px] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   stageFilter === 't1'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#1C1C1E] shadow-[0_1px_3px_rgba(0,0,0,0.14)] font-semibold'
+                    : 'text-slate-950/85 hover:text-slate-950 hover:bg-white/30'
                 }`}
               >
                 Tahap 1 (T2–3)
@@ -220,10 +220,10 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
               <button
                 type="button"
                 onClick={() => setStageFilter('t2')}
-                className={`px-3 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-medium rounded-[10px] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                   stageFilter === 't2'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white text-[#1C1C1E] shadow-[0_1px_3px_rgba(0,0,0,0.14)] font-semibold'
+                    : 'text-slate-950/85 hover:text-slate-950 hover:bg-white/30'
                 }`}
               >
                 Tahap 2 (T4–6)
@@ -236,7 +236,7 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
           <button
             type="button"
             onClick={handleAutoCalculateAll}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-full shadow-[0_2px_10px_rgba(0,122,255,0.32),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Calculator className="w-3.5 h-3.5" />
             <span>Kira Waktu Optimum</span>
@@ -245,21 +245,21 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
       </div>
 
       {/* 4-Column KPI Summary Strip */}
-      <div className="bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="bg-[#F5E2E7]/90 backdrop-blur-xl border border-[#E4C2CB]/90 rounded-[22px] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_24px_-8px_rgba(107,29,47,0.12)] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4C2CB]/75">
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Tahun 1 · Bil. Waktu Seminggu</div>
+          <div className="text-xs font-medium text-[#7A283B]">Tahun 1 · Bil. Waktu Seminggu</div>
           <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-bold tracking-tight text-[#4A1220] font-mono tabular-nums">
               {totals.y1Periods}
             </span>
-            <span className="text-xs text-slate-500">Suntingan terus</span>
+            <span className="text-xs text-[#7A283B]">Suntingan terus</span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-[#7A283B]">
             <span>Tiada formula automatik</span>
             <button
               type="button"
               onClick={() => onOpenTimetable('sk-y1')}
-              className="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[#6B1D2F] hover:text-[#4A1220] hover:underline font-semibold whitespace-nowrap cursor-pointer"
             >
               <span>Jadual Y1</span>
               <ArrowRight className="w-3 h-3" />
@@ -268,25 +268,25 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Tahap 1 (Tahun 2–3) · Waktu</div>
+          <div className="text-xs font-medium text-[#7A283B]">Tahap 1 (Tahun 2–3) · Waktu</div>
           <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-bold tracking-tight text-[#4A1220] font-mono tabular-nums">
               {totals.t1Periods}
             </span>
             <span
-              className={`text-xs font-mono tabular-nums font-medium ${
-                totals.t1Variance >= 0 ? 'text-emerald-700' : 'text-red-700'
+              className={`text-xs font-mono tabular-nums font-semibold ${
+                totals.t1Variance >= 0 ? 'text-emerald-800' : 'text-red-800'
               }`}
             >
               {totals.t1Variance >= 0 ? `+${totals.t1Variance.toFixed(0)}j` : `${totals.t1Variance.toFixed(0)}j`}
             </span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-[#7A283B]">
             <span>Min {totals.t1Min}j · Operasi {totals.t1Annual.toFixed(0)}j</span>
             <button
               type="button"
               onClick={() => onOpenTimetable('sk-t1')}
-              className="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[#6B1D2F] hover:text-[#4A1220] hover:underline font-semibold whitespace-nowrap cursor-pointer"
             >
               <span>Jadual T1</span>
               <ArrowRight className="w-3 h-3" />
@@ -295,25 +295,25 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Tahap 2 (Tahun 4–6) · Waktu</div>
+          <div className="text-xs font-medium text-[#7A283B]">Tahap 2 (Tahun 4–6) · Waktu</div>
           <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-bold tracking-tight text-[#4A1220] font-mono tabular-nums">
               {totals.t2Periods}
             </span>
             <span
-              className={`text-xs font-mono tabular-nums font-medium ${
-                totals.t2Variance >= 0 ? 'text-emerald-700' : 'text-red-700'
+              className={`text-xs font-mono tabular-nums font-semibold ${
+                totals.t2Variance >= 0 ? 'text-emerald-800' : 'text-red-800'
               }`}
             >
               {totals.t2Variance >= 0 ? `+${totals.t2Variance.toFixed(0)}j` : `${totals.t2Variance.toFixed(0)}j`}
             </span>
           </div>
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-[#7A283B]">
             <span>Min {totals.t2Min}j · Operasi {totals.t2Annual.toFixed(0)}j</span>
             <button
               type="button"
               onClick={() => onOpenTimetable('sk-t2')}
-              className="inline-flex items-center gap-1 text-blue-700 hover:underline font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-[#6B1D2F] hover:text-[#4A1220] hover:underline font-semibold whitespace-nowrap cursor-pointer"
             >
               <span>Jadual T2</span>
               <ArrowRight className="w-3 h-3" />
@@ -322,41 +322,41 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Parameter PdP Semasa</div>
+          <div className="text-xs font-medium text-[#7A283B]">Parameter PdP Semasa</div>
           <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <span className="text-2xl font-bold text-slate-900 font-mono tabular-nums">
+            <span className="text-2xl font-bold tracking-tight text-[#4A1220] font-mono tabular-nums">
               {weeks} mgg
             </span>
-            <span className="text-xs text-slate-500 font-mono tabular-nums">
+            <span className="text-xs text-[#7A283B] font-mono tabular-nums">
               {periodMinutes} min/waktu
             </span>
           </div>
-          <div className="mt-2 text-xs text-slate-500 font-mono tabular-nums">
+          <div className="mt-2 text-xs text-[#7A283B] font-mono tabular-nums">
             Formula digunakan pada Tahap 1 &amp; Tahap 2
           </div>
         </div>
       </div>
 
       {/* Main Data Table */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white/85 backdrop-blur-xl border border-black/[0.06] rounded-[22px] shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] overflow-hidden">
+        <div className="px-5 py-4 bg-gradient-to-b from-[#E5F0FA]/95 to-[#DCE9F5]/95 border-b border-[#BDD3E8]/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold tracking-tight text-[#1C1C1E]">
               Kiraan Kredit Jam Setahun &amp; Bilangan Waktu Seminggu (SK)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-700 mt-0.5">
               Bahagian Tahun 1 menerima nilai Waktu (C) secara terus tanpa formula. Tahap 1 (Tahun 2–3) dan Tahap 2 (Tahun 4–6) dikira mengikut kredit jam.
             </p>
           </div>
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari subjek..."
               aria-label="Cari subjek SK"
-              className="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-md w-48 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              className="pl-9 pr-3.5 py-1.5 text-xs bg-white/95 text-[#1C1C1E] border border-[#B0C8DF] rounded-full w-52 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 focus:border-[#007AFF] transition-all"
             />
           </div>
         </div>
@@ -570,54 +570,54 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
               )}
             </tbody>
             <tfoot>
-              <tr className="bg-slate-900 text-white font-semibold text-xs">
-                <td className="py-3 px-3" colSpan={2}>
+              <tr className="bg-[#1C1C1E] text-white font-semibold text-xs">
+                <td className="py-3.5 px-3" colSpan={2}>
                   JUMLAH KESELURUHAN
                 </td>
                 {showY1 && (
-                  <td className="py-3 px-2.5 text-right font-mono tabular-nums text-amber-300 border-l border-slate-700">
+                  <td className="py-3.5 px-2.5 text-right font-mono tabular-nums text-amber-300 border-l border-white/15">
                     {totals.y1Periods}
                   </td>
                 )}
                 {showT1 && (
                   <>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums border-l border-slate-700">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums border-l border-white/15">
                       {totals.t1Min}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums">
                       {totals.t1Avg.toFixed(2)}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums text-blue-300">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums text-sky-300">
                       {totals.t1Periods}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums">
                       {totals.t1Annual.toFixed(0)}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums">
                       {totals.t1Variance >= 0 ? `+${totals.t1Variance.toFixed(0)}` : totals.t1Variance.toFixed(0)}
                     </td>
                   </>
                 )}
                 {showT2 && (
                   <>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums border-l border-slate-700">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums border-l border-white/15">
                       {totals.t2Min}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums">
                       {totals.t2Avg.toFixed(2)}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums text-blue-300">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums text-sky-300">
                       {totals.t2Periods}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums">
                       {totals.t2Annual.toFixed(0)}
                     </td>
-                    <td className="py-3 px-2.5 text-right font-mono tabular-nums">
+                    <td className="py-3.5 px-2.5 text-right font-mono tabular-nums">
                       {totals.t2Variance >= 0 ? `+${totals.t2Variance.toFixed(0)}` : totals.t2Variance.toFixed(0)}
                     </td>
                   </>
                 )}
-                <td className="py-3 px-2 border-l border-slate-700" />
+                <td className="py-3.5 px-2 border-l border-white/15" />
               </tr>
             </tfoot>
           </table>
@@ -626,21 +626,21 @@ export const SkCalculatorView: React.FC<SkCalculatorViewProps> = ({
         {/* Add Custom Subject Footer */}
         <form
           onSubmit={handleAddSubject}
-          className="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center gap-3"
+          className="px-5 py-3.5 bg-[#F9F9FB] border-t border-black/[0.06] flex flex-wrap items-center gap-3"
         >
           <input
             type="text"
             value={newSubjectName}
             onChange={(e) => setNewSubjectName(e.target.value)}
             placeholder="Tambah subjek baharu (cth. BAHASA CINA)..."
-            className="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-md w-64 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            className="px-3.5 py-1.5 text-xs bg-white border border-black/[0.1] rounded-xl w-64 focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 focus:border-[#007AFF] transition-all"
           />
           <button
             type="submit"
             disabled={!newSubjectName.trim()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-50 rounded-md transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white border border-black/[0.1] text-[#1C1C1E] hover:bg-slate-100 disabled:opacity-50 rounded-full shadow-xs transition-all duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 text-[#007AFF]" />
             <span>Tambah Subjek</span>
           </button>
           <span className="text-xs text-slate-500 ml-auto">

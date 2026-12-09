@@ -118,7 +118,7 @@ export const DEFAULT_SK_SUBJECTS: SkSubject[] = [
   },
   {
     id: 'ba',
-    name: 'BAHASA ARAB',
+    name: 'BA',
     tahun1Periods: 3,
     tahap1MinHours: 48,
     tahap1Periods: 3,
@@ -167,7 +167,7 @@ export const DEFAULT_SK_SUBJECTS: SkSubject[] = [
 ];
 
 export const DEFAULT_DEDUCTION_ITEMS: DeductionItem[] = [
-  { id: 'd1', name: 'Peperiksaan LK2, LK3, LK5, LK6', dateRange: '', days: 16, notes: '4 hari setiap ujian' },
+  { id: 'd1', name: 'Ujian & Peperiksaan', dateRange: '', days: 16, notes: '4 hari setiap ujian' },
   { id: 'd2', name: 'Sukan Tahunan Sekolah', dateRange: '', days: 1, notes: '' },
   { id: 'd3', name: 'Perkhemahan Tahunan', dateRange: '', days: 1, notes: '' },
   { id: 'd4', name: 'Hari Keputeraan Nabi Muhammad SAW', dateRange: '', days: 1, notes: 'Cuti Umum' },
@@ -217,9 +217,9 @@ export const DEFAULT_TIMETABLES: TimetableGrid[] = [
     },
     cells: [
       { w1: 'PERHIMPUNAN', w2: 'BM', w3: 'BM', w4: 'MT', w6: 'MT', w7: 'BI', w8: 'BI', w9: 'PAI', w10: 'PAI', w11: '', w12: '' },
-      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'ADM', w8: 'ADM', w9: 'MT', w10: 'MT', w11: 'BAHASA ARAB', w12: '' },
+      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'ADM', w8: 'ADM', w9: 'MT', w10: 'MT', w11: 'BA', w12: '' },
       { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'MT', w6: 'MT', w7: 'BI', w8: 'BI', w9: 'PAI', w10: 'PAI', w11: 'TASMIK', w12: '' },
-      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'ADM', w8: 'ADM', w9: 'BAHASA ARAB', w10: 'BAHASA ARAB', w11: '', w12: '' },
+      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'ADM', w8: 'ADM', w9: 'BA', w10: 'BA', w11: '', w12: '' },
       { w1: 'BM', w2: 'BM', w3: 'MT', w4: 'PAI', w6: 'PAI', w7: 'TASMIK', w8: '', w9: '' },
     ],
   },
@@ -248,9 +248,9 @@ export const DEFAULT_TIMETABLES: TimetableGrid[] = [
     },
     cells: [
       { w1: 'PERHIMPUNAN', w2: 'BM', w3: 'BM', w4: 'MT', w6: 'MT', w7: 'BI', w8: 'BI', w9: 'PAI', w10: 'PAI', w11: 'P. SENI', w12: '' },
-      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'SN', w8: 'SN', w9: 'MT', w10: 'BAHASA ARAB', w11: '', w12: '' },
+      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'SN', w8: 'SN', w9: 'MT', w10: 'BA', w11: '', w12: '' },
       { w1: 'PK', w2: 'BM', w3: 'BM', w4: 'MT', w6: 'MT', w7: 'BI', w8: 'BI', w9: 'PAI', w10: 'PAI', w11: 'TASMIK', w12: '' },
-      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'SN', w8: 'BAHASA ARAB', w9: 'BAHASA ARAB', w10: 'P. MUZIK', w11: '', w12: '' },
+      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w6: 'BI', w7: 'SN', w8: 'BA', w9: 'BA', w10: 'P. MUZIK', w11: '', w12: '' },
       { w1: 'BM', w2: 'BM', w3: 'PAI', w4: 'PAI', w6: 'P. SENI', w7: 'TASMIK', w8: '', w9: '' },
     ],
   },
@@ -281,8 +281,8 @@ export const DEFAULT_TIMETABLES: TimetableGrid[] = [
       { w1: 'PERHIMPUNAN', w2: 'BM', w3: 'BM', w4: 'MT', w5: 'MT', w6: 'BI', w8: 'BI', w9: 'PAI', w10: 'PAI', w11: 'SEJARAH', w12: '' },
       { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w5: 'BI', w6: 'SN', w8: 'SN', w9: 'MT', w10: 'RBT', w11: 'RBT', w12: '' },
       { w1: 'PK', w2: 'BM', w3: 'BM', w4: 'MT', w5: 'MT', w6: 'BI', w8: 'BI', w9: 'PAI', w10: 'PAI', w11: 'P. SENI', w12: '' },
-      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w5: 'BI', w6: 'SN', w8: 'SN', w9: 'BAHASA ARAB', w10: 'BAHASA ARAB', w11: 'SEJARAH', w12: '' },
-      { w1: 'PAI', w2: 'PAI', w3: 'BAHASA ARAB', w4: 'P. SENI', w5: 'P. MUZIK', w6: 'TASMIK', w8: 'TASMIK', w9: '' },
+      { w1: 'PJ', w2: 'BM', w3: 'BM', w4: 'BI', w5: 'BI', w6: 'SN', w8: 'SN', w9: 'BA', w10: 'BA', w11: 'SEJARAH', w12: '' },
+      { w1: 'PAI', w2: 'PAI', w3: 'BA', w4: 'P. SENI', w5: 'P. MUZIK', w6: 'TASMIK', w8: 'TASMIK', w9: '' },
     ],
   },
 ];

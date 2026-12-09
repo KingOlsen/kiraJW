@@ -145,3 +145,84 @@ export function buildCsvExport(
 
   return lines.join('\n');
 }
+
+export function getSkSubjectPalette(
+  gridId: TimetableGrid['id'],
+  skSubjects: SkSubject[]
+): { name: string; target: number | null }[] {
+  const getPeriods = (s: SkSubject) => {
+    if (gridId === 'sk-y1') return s.tahun1Periods || 0;
+    if (gridId === 'sk-t1') return s.tahap1Periods;
+    return s.tahap2Periods;
+  };
+
+  const items: { name: string; target: number | null }[] = skSubjects
+    .filter((s) => {
+      const upper = s.name.trim().toUpperCase();
+      if (gridId === 'sk-y1' && upper === 'ROLL CALL') return false;
+      if (gridId !== 'sk-y1' && upper === 'PPK') return false;
+      return getPeriods(s) > 0;
+    })
+    .map((s) => ({
+      name: s.name,
+      target: getPeriods(s),
+    }));
+
+  if (gridId === 'sk-y1') {
+    if (!items.some((i) => i.name.trim().toUpperCase() === 'PPK')) {
+      items.push({ name: 'PPK', target: null });
+    }
+  } else {
+    if (!items.some((i) => i.name.trim().toUpperCase() === 'ROLL CALL')) {
+      items.push({ name: 'Roll Call', target: null });
+    }
+  }
+
+  return items;
+}
+
+export function autoFillSkGrid(grid: TimetableGrid, skSubjects: SkSubject[]): TimetableGrid {
+  const palette = getSkSubjectPalette(grid.id, skSubjects);
+  const fixedSubjects = new Set(
+    grid.slots
+      .filter((s) => s.fixedSubject)
+      .map((s) => s.fixedSubject!.trim().toUpperCase())
+  );
+
+  const queue: string[] = [];
+  const perhimpunan = palette.find((s) => s.name === 'PERHIMPUNAN');
+  palette.forEach((s) => {
+    if (s.name === 'PERHIMPUNAN') return;
+    if (fixedSubjects.has(s.name.trim().toUpperCase())) return;
+    const count = s.target || 0;
+    for (let i = 0; i < count; i += 1) {
+      queue.push(s.name);
+    }
+  });
+
+  const teachingSlotIds = grid.slots
+    .filter((s) => !s.isBreak && !s.fixedSubject)
+    .map((s) => s.id);
+  const nextCells: Record<string, string>[] = grid.days.map(() => ({}));
+
+  if (perhimpunan && (perhimpunan.target || 0) > 0 && teachingSlotIds.length > 0) {
+    nextCells[0][teachingSlotIds[0]] = 'PERHIMPUNAN';
+  }
+
+  let qIdx = 0;
+  for (const slotId of teachingSlotIds) {
+    for (let d = 0; d < grid.days.length; d += 1) {
+      const disabled = grid.disabledSlotsByDay?.[d] || [];
+      if (disabled.includes(slotId)) continue;
+      if (nextCells[d][slotId]) continue;
+      if (qIdx < queue.length) {
+        nextCells[d][slotId] = queue[qIdx];
+        qIdx += 1;
+      } else {
+        nextCells[d][slotId] = '';
+      }
+    }
+  }
+
+  return { ...grid, cells: nextCells };
+}

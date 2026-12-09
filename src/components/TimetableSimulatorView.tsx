@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Eraser, Printer, Sparkles, RotateCcw, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { SkSubject, TimetableGrid } from '../types/schedule';
-import { countGridPeriods } from '../utils/calculations';
+import { autoFillSkGrid, countGridPeriods, getSkSubjectPalette } from '../utils/calculations';
 
 interface TimetableSimulatorViewProps {
   grids: TimetableGrid[];
@@ -14,22 +14,22 @@ interface TimetableSimulatorViewProps {
 
 function getSubjectTone(subject: string): string {
   const s = subject.toUpperCase();
-  if (!s) return 'bg-white text-slate-400 border-slate-200';
-  if (s.includes('BM')) return 'bg-blue-50 text-blue-900 border-blue-200';
-  if (s.includes('BI')) return 'bg-indigo-50 text-indigo-900 border-indigo-200';
-  if (s.includes('MT') || s.includes('MAT')) return 'bg-amber-50 text-amber-900 border-amber-200';
-  if (s.includes('SN') || s.includes('SAINS')) return 'bg-emerald-50 text-emerald-900 border-emerald-200';
+  if (!s) return 'bg-white/95 text-slate-400 border-[#BDD3E8]';
+  if (s.includes('BM')) return 'bg-[#007AFF] text-white border-[#0062CC] shadow-xs';
+  if (s.includes('BI')) return 'bg-[#5856D6] text-white border-[#4341B5] shadow-xs';
+  if (s.includes('MT') || s.includes('MAT')) return 'bg-[#FFCC00] text-[#1C1C1E] border-[#E0B200] shadow-xs';
+  if (s.includes('SN') || s.includes('SAINS')) return 'bg-[#34C759] text-white border-[#24A146] shadow-xs';
   if (s.includes('PAI') || s.includes('PI') || s.includes('MORAL') || s.includes('TASMIK'))
-    return 'bg-teal-50 text-teal-900 border-teal-200';
-  if (s === 'PPK') return 'bg-sky-50 text-sky-900 border-sky-200';
-  if (s === 'ADM') return 'bg-lime-50 text-lime-900 border-lime-200';
-  if (s.includes('ROLL CALL')) return 'bg-slate-800 text-white border-slate-800';
-  if (s.includes('PJ') || s.includes('PK')) return 'bg-orange-50 text-orange-900 border-orange-200';
-  if (s.includes('SEJ') || s.includes('GEO')) return 'bg-stone-100 text-stone-900 border-stone-300';
+    return 'bg-[#00B8A9] text-white border-[#009488] shadow-xs';
+  if (s === 'PPK') return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#D1D1D6]';
+  if (s === 'ADM') return 'bg-[#8CD91A] text-[#1C1C1E] border-[#73B810] shadow-xs';
+  if (s.includes('ROLL CALL')) return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#D1D1D6]';
+  if (s.includes('PJ') || s.includes('PK')) return 'bg-[#FF6B00] text-white border-[#D95900] shadow-xs';
+  if (s.includes('SEJ') || s.includes('GEO')) return 'bg-[#A2845E] text-white border-[#856A48] shadow-xs';
   if (s.includes('SENI') || s.includes('MUZIK') || s.includes('PSV') || s.includes('RBT') || s.includes('KH'))
-    return 'bg-rose-50 text-rose-900 border-rose-200';
-  if (s.includes('PERHIMPUNAN')) return 'bg-slate-900 text-white border-slate-900';
-  return 'bg-slate-100 text-slate-900 border-slate-300';
+    return 'bg-[#FF2D55] text-white border-[#D61E42] shadow-xs';
+  if (s.includes('PERHIMPUNAN')) return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#D1D1D6]';
+  return 'bg-[#AF52DE] text-white border-[#9038BE] shadow-xs';
 }
 
 export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
@@ -49,35 +49,10 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
 
   const isSkGrid = activeGrid.id === 'sk-y1' || activeGrid.id === 'sk-t1' || activeGrid.id === 'sk-t2';
 
-  const subjectPalette = useMemo(() => {
-    const getPeriods = (s: SkSubject) => {
-      if (activeGrid.id === 'sk-y1') return s.tahun1Periods || 0;
-      if (activeGrid.id === 'sk-t1') return s.tahap1Periods;
-      return s.tahap2Periods;
-    };
-    const items: { name: string; target: number | null }[] = skSubjects
-      .filter((s) => {
-        const upper = s.name.trim().toUpperCase();
-        if (activeGrid.id === 'sk-y1' && upper === 'ROLL CALL') return false;
-        if (activeGrid.id !== 'sk-y1' && upper === 'PPK') return false;
-        return getPeriods(s) > 0;
-      })
-      .map((s) => ({
-        name: s.name,
-        target: getPeriods(s),
-      }));
-
-    if (activeGrid.id === 'sk-y1') {
-      if (!items.some((i) => i.name.trim().toUpperCase() === 'PPK')) {
-        items.push({ name: 'PPK', target: null });
-      }
-    } else {
-      if (!items.some((i) => i.name.trim().toUpperCase() === 'ROLL CALL')) {
-        items.push({ name: 'Roll Call', target: null });
-      }
-    }
-    return items;
-  }, [activeGrid.id, skSubjects]);
+  const subjectPalette = useMemo(
+    () => getSkSubjectPalette(activeGrid.id, skSubjects),
+    [activeGrid.id, skSubjects]
+  );
 
   const stats = useMemo(() => countGridPeriods(activeGrid), [activeGrid]);
 
@@ -102,48 +77,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
 
   const handleAutoFillFromSk = () => {
     if (!isSkGrid) return;
-    const fixedSubjects = new Set(
-      activeGrid.slots
-        .filter((s) => s.fixedSubject)
-        .map((s) => s.fixedSubject!.trim().toUpperCase())
-    );
-
-    const queue: string[] = [];
-    const perhimpunan = subjectPalette.find((s) => s.name === 'PERHIMPUNAN');
-    subjectPalette.forEach((s) => {
-      if (s.name === 'PERHIMPUNAN') return;
-      if (fixedSubjects.has(s.name.trim().toUpperCase())) return;
-      const count = s.target || 0;
-      for (let i = 0; i < count; i += 1) {
-        queue.push(s.name);
-      }
-    });
-
-    const teachingSlotIds = activeGrid.slots
-      .filter((s) => !s.isBreak && !s.fixedSubject)
-      .map((s) => s.id);
-    const nextCells: Record<string, string>[] = activeGrid.days.map(() => ({}));
-
-    if (perhimpunan && (perhimpunan.target || 0) > 0 && teachingSlotIds.length > 0) {
-      nextCells[0][teachingSlotIds[0]] = 'PERHIMPUNAN';
-    }
-
-    let qIdx = 0;
-    for (const slotId of teachingSlotIds) {
-      for (let d = 0; d < activeGrid.days.length; d += 1) {
-        const disabled = activeGrid.disabledSlotsByDay?.[d] || [];
-        if (disabled.includes(slotId)) continue;
-        if (nextCells[d][slotId]) continue;
-        if (qIdx < queue.length) {
-          nextCells[d][slotId] = queue[qIdx];
-          qIdx += 1;
-        } else {
-          nextCells[d][slotId] = '';
-        }
-      }
-    }
-
-    onUpdateGrid({ ...activeGrid, cells: nextCells });
+    onUpdateGrid(autoFillSkGrid(activeGrid, skSubjects));
   };
 
   const handleClearGrid = () => {
@@ -154,8 +88,8 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Template Switcher & Actions */}
-      <div className="no-print bg-white border border-slate-200 rounded-lg p-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-md border border-slate-200">
+      <div className="no-print bg-gradient-to-b from-[#FFA31F] to-[#FF9500] border border-[#E08300]/80 rounded-[22px] p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_28px_-8px_rgba(255,149,0,0.35)]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 bg-black/[0.1] backdrop-blur-sm rounded-[14px] border border-black/[0.06]">
           {grids.map((g) => (
             <button
               key={g.id}
@@ -164,10 +98,10 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
                 onSelectGrid(g.id);
                 setBrushSubject(null);
               }}
-              className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3.5 py-1.5 text-xs rounded-[10px] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                 g.id === activeGrid.id
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-[#1C1C1E] font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.14)]'
+                  : 'text-white/95 font-medium hover:text-white hover:bg-white/10'
               }`}
             >
               {g.id === 'sk-y1' && 'SK Tahun 1'}
@@ -182,7 +116,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
             <button
               type="button"
               onClick={handleAutoFillFromSk}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-full shadow-[0_2px_10px_rgba(0,122,255,0.35),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Isi Automatik dari Kiraan SK</span>
@@ -191,7 +125,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
           <button
             type="button"
             onClick={handleClearGrid}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1C1C1E] bg-white/90 hover:bg-white border border-black/[0.08] rounded-full shadow-xs transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Eraser className="w-3.5 h-3.5" />
             <span>Kosongkan</span>
@@ -199,7 +133,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
           <button
             type="button"
             onClick={() => onResetGrid(activeGrid.id)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1C1C1E] bg-white/90 hover:bg-white border border-black/[0.08] rounded-full shadow-xs transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Asal</span>
@@ -207,7 +141,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-900 bg-slate-100 border border-slate-300 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1C1C1E] bg-white/80 hover:bg-white border border-black/[0.08] rounded-full shadow-xs transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Cetak Jadual</span>
@@ -216,18 +150,18 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
       </div>
 
       {/* Subject Palette & Live Quota Bar */}
-      <div className="no-print bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+      <div className="no-print bg-[#F5E2E7]/90 backdrop-blur-xl border border-[#E4C2CB]/90 rounded-[22px] p-4 sm:p-5 space-y-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_24px_-8px_rgba(107,29,47,0.12)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-medium text-slate-700">
+          <div className="text-xs font-semibold text-[#4A1220]">
             Palet Subjek &amp; Kuota Waktu Mingguan{' '}
-            <span className="text-slate-500 font-normal">
+            <span className="text-[#7A283B] font-normal">
               (Pilih subjek di bawah untuk mod cap pantas, atau tukar terus menggunakan menu dalam setiap petak)
             </span>
           </div>
-          <div className="text-xs font-mono tabular-nums text-slate-700">
-            Jumlah Diletakkan: <strong className="text-slate-900">{stats.total}</strong>
+          <div className="text-xs font-mono tabular-nums text-[#4A1220]">
+            Jumlah Diletakkan: <strong className="text-[#4A1220]">{stats.total}</strong>
             {totalTargetPeriods !== null && (
-              <span className="text-slate-500"> / {totalTargetPeriods} sasaran</span>
+              <span className="text-[#7A283B]"> / {totalTargetPeriods} sasaran</span>
             )}
           </div>
         </div>
@@ -236,10 +170,10 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
           <button
             type="button"
             onClick={() => setBrushSubject(null)}
-            className={`px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-full border transition-all duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer ${
               brushSubject === null
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#1C1C1E] text-white border-[#1C1C1E] shadow-xs'
+                : 'bg-white/90 text-[#1C1C1E] border-black/[0.08] hover:bg-white'
             }`}
           >
             Mod Senarai (Dropdown)
@@ -247,17 +181,17 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
           <button
             type="button"
             onClick={() => setBrushSubject('')}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+            className={`inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-full border transition-all duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer ${
               brushSubject === ''
-                ? 'bg-red-700 text-white border-red-700'
-                : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                ? 'bg-[#FF3B30] text-white border-[#FF3B30] shadow-xs'
+                : 'bg-white/90 text-[#1C1C1E] border-black/[0.08] hover:bg-white'
             }`}
           >
             <Eraser className="w-3 h-3" />
             <span>Pemadam</span>
           </button>
 
-          <div className="h-5 w-px bg-slate-200 mx-1" />
+          <div className="h-5 w-px bg-[#D9AAB6] mx-1" />
 
           {subjectPalette.map((item) => {
             const placed = stats.bySubject[item.name] || 0;
@@ -270,18 +204,18 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
                 key={item.name}
                 type="button"
                 onClick={() => setBrushSubject(isSelected ? null : item.name)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-xl border transition-all duration-150 active:scale-[0.97] whitespace-nowrap cursor-pointer ${
                   isSelected
-                    ? 'ring-2 ring-blue-600 ring-offset-1 border-blue-700 bg-blue-50 text-blue-950'
+                    ? 'ring-2 ring-[#007AFF] ring-offset-1 border-[#007AFF] bg-[#007AFF]/15 text-[#0040DD] shadow-xs'
                     : getSubjectTone(item.name)
                 }`}
               >
                 <span>{item.name}</span>
-                <span className="font-mono tabular-nums text-[11px] opacity-80">
+                <span className="font-mono tabular-nums text-[11px] opacity-90">
                   {item.target !== null ? `${placed}/${item.target}` : placed}
                 </span>
-                {isMatch && <CheckCircle2 className="w-3 h-3 text-emerald-700 shrink-0" />}
-                {isOver && <AlertTriangle className="w-3 h-3 text-amber-700 shrink-0" />}
+                {isMatch && <CheckCircle2 className="w-3.5 h-3.5 text-[#34C759] bg-white rounded-full shrink-0" />}
+                {isOver && <AlertTriangle className="w-3.5 h-3.5 text-[#FF9500] bg-white rounded-full p-[1px] shrink-0" />}
               </button>
             );
           })}
@@ -289,49 +223,49 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
       </div>
 
       {/* Main Timetable Matrix */}
-      <div className="print-full bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div className="print-full bg-white/85 backdrop-blur-xl border border-black/[0.06] rounded-[22px] shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] overflow-hidden">
+        <div className="px-5 py-4 bg-gradient-to-b from-[#526071] to-[#475569] border-b border-slate-500/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">{activeGrid.title}</h2>
-            <p className="text-xs text-slate-500 mt-0.5">{activeGrid.subtitle}</p>
+            <h2 className="text-base font-semibold tracking-tight text-white">{activeGrid.title}</h2>
+            <p className="text-xs text-slate-200 mt-0.5">{activeGrid.subtitle}</p>
           </div>
-          <div className="text-xs font-mono tabular-nums text-slate-700">
-            Jumlah Waktu Seminggu: <strong className="text-slate-950 text-sm">{stats.total}</strong>
+          <div className="text-xs font-mono tabular-nums text-slate-200">
+            Jumlah Waktu Seminggu: <strong className="text-white text-sm">{stats.total}</strong>
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-xs">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200">
-                <th className="py-2.5 px-3 text-left font-semibold text-slate-700 w-24 sticky left-0 bg-slate-50 z-10 border-r border-slate-200">
+              <tr className="bg-[#D6DFE8] border-b border-[#BFCAD6]">
+                <th className="py-2.5 px-3 text-left font-semibold text-[#1C1C1E] w-24 sticky left-0 bg-[#D6DFE8] z-10 border-r border-[#BFCAD6]">
                   Hari / Masa
                 </th>
                 {activeGrid.slots.map((slot) => (
                   <th
                     key={slot.id}
-                    className={`py-2 px-1.5 text-center border-r border-slate-200 min-w-[84px] ${
-                      slot.isBreak ? 'bg-slate-100 text-slate-600 min-w-[44px] w-12' : 'text-slate-700'
+                    className={`py-2 px-1.5 text-center border-r border-[#BFCAD6] min-w-[84px] ${
+                      slot.isBreak ? 'bg-[#C6D2DF] text-[#334155] min-w-[44px] w-12' : 'bg-[#D6DFE8] text-[#1C1C1E]'
                     }`}
                   >
                     <div className="font-semibold font-mono">{slot.label}</div>
-                    <div className="text-[10px] font-mono tabular-nums text-slate-500 whitespace-nowrap">
+                    <div className="text-[10px] font-bold font-mono tabular-nums text-[#475569] whitespace-nowrap">
                       {slot.timeRange}
                     </div>
                   </th>
                 ))}
-                <th className="py-2.5 px-3 text-right font-semibold text-slate-700 w-20 bg-slate-50">
+                <th className="py-2.5 px-3 text-right font-semibold text-[#1C1C1E] w-20 bg-[#D6DFE8]">
                   Waktu
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-[#BFCAD6]">
               {activeGrid.days.map((day, dayIdx) => {
                 const disabled = activeGrid.disabledSlotsByDay?.[dayIdx] || [];
                 const dayRow = activeGrid.cells[dayIdx] || {};
                 return (
-                  <tr key={day} className="hover:bg-slate-50/40">
-                    <td className="py-3 px-3 font-semibold text-slate-900 sticky left-0 bg-white z-10 border-r border-slate-200">
+                  <tr key={day} className="transition-colors">
+                    <td className="py-3 px-3 font-semibold text-[#1C1C1E] sticky left-0 bg-[#D6DFE8] z-10 border-r border-[#BFCAD6]">
                       {day}
                     </td>
 
@@ -340,7 +274,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
                         return (
                           <td
                             key={slot.id}
-                            className="bg-slate-100 text-center font-mono font-semibold text-slate-500 border-r border-slate-200 select-none"
+                            className="bg-[#C6D2DF] text-center font-mono font-semibold text-[#475569] border-r border-[#BFCAD6] select-none"
                           >
                             {slot.breakLetter || 'R'}
                           </td>
@@ -349,9 +283,9 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
 
                       if (slot.fixedSubject) {
                         return (
-                          <td key={slot.id} className="p-1 border-r border-slate-200 align-middle">
+                          <td key={slot.id} className="p-1 bg-[#D6DFE8] border-r border-[#BFCAD6] align-middle">
                             <div
-                              className={`w-full h-10 px-1.5 rounded border flex items-center justify-center text-center font-semibold text-[11px] leading-tight select-none ${getSubjectTone(
+                              className={`w-full h-10 px-1.5 rounded-xl border flex items-center justify-center text-center font-semibold text-[11px] leading-tight select-none ${getSubjectTone(
                                 slot.fixedSubject
                               )}`}
                             >
@@ -365,7 +299,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
                         return (
                           <td
                             key={slot.id}
-                            className="bg-slate-50 border-r border-slate-200 text-center text-slate-300 select-none"
+                            className="bg-[#C6D2DF] border-r border-[#BFCAD6] text-center text-[#64748B] select-none"
                           >
                             —
                           </td>
@@ -376,12 +310,12 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
                       const tone = getSubjectTone(currentVal);
 
                       return (
-                        <td key={slot.id} className="p-1 border-r border-slate-200 align-middle">
+                        <td key={slot.id} className="p-1 bg-[#D6DFE8] border-r border-[#BFCAD6] align-middle">
                           {brushSubject !== null ? (
                             <button
                               type="button"
                               onClick={() => handleCellClick(dayIdx, slot.id)}
-                              className={`w-full h-10 px-1.5 rounded border text-center font-medium text-[11px] leading-tight transition-colors cursor-pointer truncate ${tone} hover:ring-2 hover:ring-blue-500`}
+                              className={`w-full h-10 px-1.5 rounded-xl border text-center font-semibold text-[11px] leading-tight transition-all duration-150 active:scale-[0.97] cursor-pointer truncate ${tone} hover:ring-2 hover:ring-[#007AFF]/60`}
                               title={currentVal || 'Klik untuk isi slot'}
                             >
                               {currentVal || '—'}
@@ -391,7 +325,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
                               value={currentVal}
                               onChange={(e) => handleCellSelectChange(dayIdx, slot.id, e.target.value)}
                               aria-label={`${day} slot ${slot.label}`}
-                              className={`w-full h-10 px-1 rounded border text-[11px] font-medium text-center focus:outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer ${tone}`}
+                              className={`w-full h-10 px-1 rounded-xl border text-[11px] font-semibold text-center focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 focus:border-[#007AFF] cursor-pointer transition-colors ${tone}`}
                             >
                               <option value="" className="bg-white text-slate-900">—</option>
                               {subjectPalette.map((opt) => (
@@ -410,7 +344,7 @@ export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
                       );
                     })}
 
-                    <td className="py-3 px-3 text-right font-mono tabular-nums font-bold text-slate-900 bg-slate-50/50">
+                    <td className="py-3 px-3 text-right font-mono tabular-nums font-bold text-[#1C1C1E] bg-[#D6DFE8]">
                       {stats.perDay[dayIdx]}
                     </td>
                   </tr>

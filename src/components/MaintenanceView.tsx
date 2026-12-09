@@ -318,21 +318,21 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Toolbar: Grid selector + Cascade Time Generator */}
-      <div className="bg-white border border-slate-200 rounded-lg p-5 space-y-4">
+      <div className="bg-gradient-to-b from-[#FFA31F] to-[#FF9500] border border-[#E08300]/80 rounded-[22px] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_10px_28px_-8px_rgba(255,149,0,0.35)] space-y-4">
         <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
           <div className="flex flex-wrap items-end gap-4">
             <div>
-              <span className="block text-xs font-medium text-slate-500 mb-1.5">Pilih Jadual</span>
-              <div className="inline-flex items-center p-0.5 bg-slate-100 rounded-md border border-slate-200">
+              <span className="block text-xs font-semibold text-slate-950 mb-1.5">Pilih Jadual</span>
+              <div className="inline-flex items-center p-1 bg-black/[0.1] backdrop-blur-sm rounded-[14px] border border-black/[0.06]">
                 {grids.map((g) => (
                   <button
                     key={g.id}
                     type="button"
                     onClick={() => onSelectGrid(g.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 ${
+                    className={`px-3 py-1.5 text-xs font-medium rounded-[10px] transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
                       g.id === activeGrid.id
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-[#1C1C1E] shadow-[0_1px_3px_rgba(0,0,0,0.14)] font-semibold'
+                        : 'text-slate-950/85 hover:text-slate-950 hover:bg-white/30'
                     }`}
                   >
                     {g.id === 'sk-y1'
@@ -345,10 +345,10 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
               </div>
             </div>
 
-            <div className="h-9 w-px bg-slate-200 hidden sm:block" />
+            <div className="h-9 w-px bg-black/[0.14] hidden sm:block" />
 
             <div>
-              <label htmlFor="cascade-start" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="cascade-start" className="block text-xs font-semibold text-slate-950 mb-1">
                 Mula Sesi
               </label>
               <input
@@ -356,12 +356,12 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                 type="time"
                 value={cascadeStart}
                 onChange={(e) => setCascadeStart(e.target.value)}
-                className="px-2.5 py-1.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="px-2.5 py-1.5 text-xs font-mono tabular-nums border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/50 focus:border-[#007AFF] transition-all"
               />
             </div>
 
             <div>
-              <label htmlFor="cascade-lesson" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="cascade-lesson" className="block text-xs font-semibold text-slate-950 mb-1">
                 Tempoh PdP (min)
               </label>
               <input
@@ -372,12 +372,12 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                 step={5}
                 value={cascadeLessonMins}
                 onChange={(e) => setCascadeLessonMins(Math.max(10, Number(e.target.value) || 30))}
-                className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/50 focus:border-[#007AFF] transition-all"
               />
             </div>
 
             <div>
-              <label htmlFor="cascade-break" className="block text-xs font-medium text-slate-500 mb-1">
+              <label htmlFor="cascade-break" className="block text-xs font-semibold text-slate-950 mb-1">
                 Tempoh Rehat (min)
               </label>
               <input
@@ -388,14 +388,14 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                 step={5}
                 value={cascadeBreakMins}
                 onChange={(e) => setCascadeBreakMins(Math.max(5, Number(e.target.value) || 30))}
-                className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="w-20 px-2.5 py-1.5 text-xs font-mono tabular-nums border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] shadow-xs focus:outline-none focus:ring-2 focus:ring-[#007AFF]/50 focus:border-[#007AFF] transition-all"
               />
             </div>
 
             <button
               type="button"
               onClick={handleCascadeAll}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#007AFF] hover:bg-[#0066D6] rounded-full shadow-[0_2px_10px_rgba(0,122,255,0.32),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Wand2 className="w-3.5 h-3.5" />
               <span>Jana Masa Berurutan</span>
@@ -407,9 +407,9 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
               type="button"
               onClick={() => {
                 onResetGridSlots(activeGrid.id);
-                showSyncNotice('Masa asal dipulihkan dalam Jadual Waktu');
+                showSyncNotice('Masa asal dipulihkan dalam Simulasi Jadual Waktu');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1C1C1E] bg-white/90 hover:bg-white border border-black/[0.08] rounded-full shadow-xs transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Pulihkan Masa Asal</span>
@@ -418,86 +418,86 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
             <button
               type="button"
               onClick={() => onOpenTimetable(activeGrid.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 rounded-md transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#007AFF] bg-white/95 hover:bg-white border border-black/[0.08] rounded-full shadow-xs transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <span>Lihat Jadual Waktu</span>
+              <span>Lihat Simulasi Jadual Waktu</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
         {syncMessage && (
-          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3 text-xs text-emerald-700 font-medium">
+          <div className="ios-animate-in bg-emerald-50/95 backdrop-blur-md border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-900 font-medium shadow-xs">
             <span className="inline-flex items-center gap-1.5">
-              <Check className="w-4 h-4 shrink-0" />
+              <Check className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{syncMessage}</span>
             </span>
             <button
               type="button"
               onClick={() => onOpenTimetable(activeGrid.id)}
-              className="text-blue-700 hover:underline font-semibold whitespace-nowrap"
+              className="text-[#007AFF] hover:underline font-semibold whitespace-nowrap cursor-pointer"
             >
-              Buka tab Jadual Waktu →
+              Buka tab Simulasi Jadual Waktu →
             </button>
           </div>
         )}
       </div>
 
       {/* 4-Column Summary Strip */}
-      <div className="bg-white border border-slate-200 rounded-lg grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="bg-[#F5E2E7]/90 backdrop-blur-xl border border-[#E4C2CB]/90 rounded-[22px] shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_24px_-8px_rgba(107,29,47,0.12)] overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E4C2CB]/75">
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Bilangan Blok PdP</div>
-          <div className="mt-1.5 text-2xl font-bold text-slate-900 font-mono tabular-nums">
+          <div className="text-xs font-medium text-[#7A283B]">Bilangan Blok PdP</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-[#4A1220] font-mono tabular-nums">
             {summary.teachingCount} blok
           </div>
-          <div className="mt-2 text-xs text-slate-500">
+          <div className="mt-2 text-xs text-[#7A283B]">
             Ditambah {summary.breakCount} blok rehat dalam jadual
           </div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Julat Masa Persekolahan</div>
-          <div className="mt-1.5 text-2xl font-bold text-slate-900 font-mono tabular-nums">
+          <div className="text-xs font-medium text-[#7A283B]">Julat Masa Persekolahan</div>
+          <div className="mt-1.5 text-2xl font-bold tracking-tight text-[#4A1220] font-mono tabular-nums">
             {summary.sessionSpan}
           </div>
-          <div className="mt-2 text-xs text-slate-500">Dari blok pertama hingga blok terakhir</div>
+          <div className="mt-2 text-xs text-[#7A283B]">Dari blok pertama hingga blok terakhir</div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Status Susunan Masa</div>
+          <div className="text-xs font-medium text-[#7A283B]">Status Susunan Masa</div>
           <div className="mt-1.5 flex items-center gap-1.5">
             {summary.issueCount === 0 ? (
-              <span className="inline-flex items-center gap-1.5 text-lg font-bold text-emerald-700">
+              <span className="inline-flex items-center gap-1.5 text-lg font-bold text-emerald-800">
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>Teratur</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-lg font-bold text-amber-700">
+              <span className="inline-flex items-center gap-1.5 text-lg font-bold text-amber-800">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
                 <span>{summary.issueCount} pertindihan / ralat</span>
               </span>
             )}
           </div>
-          <div className="mt-2 text-xs text-slate-500">Semakan urutan mula dan tamat automatik</div>
+          <div className="mt-2 text-xs text-[#7A283B]">Semakan urutan mula dan tamat automatik</div>
         </div>
 
         <div className="p-5">
-          <div className="text-xs font-medium text-slate-500">Kemas Kini Langsung</div>
-          <div className="mt-1.5 text-lg font-bold text-slate-900 flex items-center gap-1.5">
-            <Clock className="w-4 h-4 text-blue-700 shrink-0" />
+          <div className="text-xs font-medium text-[#7A283B]">Kemas Kini Langsung</div>
+          <div className="mt-1.5 text-lg font-bold text-[#4A1220] flex items-center gap-1.5">
+            <Clock className="w-4 h-4 text-[#6B1D2F] shrink-0" />
             <span>Disegerakkan</span>
           </div>
-          <div className="mt-2 text-xs text-slate-500">
-            Perubahan terus terpapar pada tab Jadual Waktu
+          <div className="mt-2 text-xs text-[#7A283B]">
+            Perubahan terus terpapar pada tab Simulasi Jadual Waktu
           </div>
         </div>
       </div>
 
       {/* Block Time Maintenance Table */}
-      <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white/85 backdrop-blur-xl border border-black/[0.06] rounded-[22px] shadow-[0_10px_30px_-10px_rgba(15,23,42,0.08)] overflow-hidden">
+        <div className="px-5 py-4 bg-gradient-to-b from-[#E5F0FA]/95 to-[#DCE9F5]/95 border-b border-[#BDD3E8]/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold tracking-tight text-[#1C1C1E]">
               Selenggara Masa Mula &amp; Tamat Setiap Blok —{' '}
               {activeGrid.id === 'sk-y1'
                 ? 'SK Tahun 1'
@@ -505,16 +505,16 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                   ? 'SK Tahap 1 (Tahun 2–3)'
                   : 'SK Tahap 2 (Tahun 4–6)'}
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-700 mt-0.5">
               Ubah masa mula, masa tamat, label blok, atau jenis blok (PdP / Rehat) bagi setiap lajur masa jadual.
             </p>
           </div>
           <button
             type="button"
             onClick={handleAddSlot}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-md transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1C1C1E] bg-white/95 hover:bg-white border border-[#B0C8DF] rounded-full shadow-xs transition-all duration-150 active:scale-[0.97] whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 text-[#007AFF]" />
             <span>Tambah Blok Masa</span>
           </button>
         </div>
@@ -522,7 +522,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-sm border-collapse">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+              <tr className="bg-[#F9F9FB]/90 border-b border-black/[0.06] text-xs font-semibold text-[#6E6E73]">
                 <th className="py-2.5 px-3 text-left w-14">Susunan</th>
                 <th className="py-2.5 px-3 text-left w-28">Label Blok</th>
                 <th className="py-2.5 px-3 text-left w-32">Jenis</th>
@@ -536,17 +536,17 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-black/[0.06]">
               {parsedSlots.map(({ slot, start, end, duration, isInvalidOrder, overlapsPrev }, idx) => (
                 <tr
                   key={slot.id}
                   className={`transition-colors ${
-                    slot.isBreak || slot.fixedSubject ? 'bg-slate-50/80' : 'hover:bg-slate-50/70'
+                    slot.isBreak || slot.fixedSubject ? 'bg-[#F2F2F7]/65' : 'hover:bg-[#F2F2F7]/40'
                   }`}
                 >
                   <td className="py-1.5 px-3">
                     <div className="inline-flex items-center gap-1.5">
-                      <span className="text-xs font-mono tabular-nums text-slate-500 w-5">
+                      <span className="text-xs font-mono tabular-nums text-[#8E8E93] w-5">
                         {idx + 1}
                       </span>
                       <div className="inline-flex items-center gap-0.5">
@@ -556,7 +556,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                           disabled={idx === 0}
                           title="Naikkan susunan"
                           aria-label={`Naikkan susunan blok ${slot.label}`}
-                          className="p-0.5 text-slate-400 hover:text-slate-900 disabled:opacity-25 rounded transition-colors"
+                          className="p-1 text-[#8E8E93] hover:text-[#1C1C1E] hover:bg-black/[0.05] disabled:opacity-25 rounded-full transition-colors cursor-pointer"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -566,7 +566,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                           disabled={idx === parsedSlots.length - 1}
                           title="Turunkan susunan"
                           aria-label={`Turunkan susunan blok ${slot.label}`}
-                          className="p-0.5 text-slate-400 hover:text-slate-900 disabled:opacity-25 rounded transition-colors"
+                          className="p-1 text-[#8E8E93] hover:text-[#1C1C1E] hover:bg-black/[0.05] disabled:opacity-25 rounded-full transition-colors cursor-pointer"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
@@ -579,7 +579,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                       value={slot.label}
                       onChange={(e) => handleUpdateSlot(slot.id, { label: e.target.value })}
                       aria-label={`Label blok ${idx + 1}`}
-                      className="w-24 px-2 py-1 text-xs font-mono font-semibold border border-slate-300 rounded bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="w-24 px-2.5 py-1 text-xs font-mono font-bold border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 focus:border-[#007AFF]"
                     />
                   </td>
                   <td className="py-1.5 px-3">
@@ -587,7 +587,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                       value={getSlotKind(slot)}
                       onChange={(e) => handleChangeSlotKind(slot, idx, e.target.value as SlotKind)}
                       aria-label={`Jenis blok ${slot.label}`}
-                      className="px-2.5 py-1 text-xs border border-slate-300 rounded bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="px-2.5 py-1 text-xs font-bold border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 focus:border-[#007AFF] cursor-pointer"
                     >
                       <option value="lesson">PdP (Mengajar)</option>
                       <option value="break">Rehat</option>
@@ -601,7 +601,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                       value={start}
                       onChange={(e) => handleUpdateSlotTime(slot.id, 'start', e.target.value)}
                       aria-label={`Masa mula blok ${slot.label}`}
-                      className="px-2.5 py-1 text-xs font-mono tabular-nums border border-slate-300 rounded bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="px-2.5 py-1 text-xs font-bold font-mono tabular-nums border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 focus:border-[#007AFF]"
                     />
                   </td>
                   <td className="py-1.5 px-3">
@@ -610,28 +610,28 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                       value={end}
                       onChange={(e) => handleUpdateSlotTime(slot.id, 'end', e.target.value)}
                       aria-label={`Masa tamat blok ${slot.label}`}
-                      className="px-2.5 py-1 text-xs font-mono tabular-nums border border-slate-300 rounded bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      className="px-2.5 py-1 text-xs font-bold font-mono tabular-nums border border-black/[0.1] rounded-xl bg-white/95 text-[#1C1C1E] focus:outline-none focus:ring-2 focus:ring-[#007AFF]/40 focus:border-[#007AFF]"
                     />
                   </td>
-                  <td className="py-2 px-3 text-right font-mono tabular-nums text-xs font-medium text-slate-700">
+                  <td className="py-2 px-3 text-right font-mono tabular-nums text-xs font-medium text-[#3A3A3C]">
                     {duration > 0 ? `${duration} min` : '—'}
                   </td>
-                  <td className="py-2 px-3 font-mono tabular-nums text-xs text-slate-700">
+                  <td className="py-2 px-3 font-mono tabular-nums text-xs text-[#6E6E73]">
                     {slot.label} · {slot.timeRange}
                   </td>
                   <td className="py-2 px-3 text-xs whitespace-nowrap">
                     {isInvalidOrder ? (
-                      <span className="inline-flex items-center gap-1 text-red-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#FF3B30] font-medium">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                         <span>Tamat awal drpd mula</span>
                       </span>
                     ) : overlapsPrev ? (
-                      <span className="inline-flex items-center gap-1 text-amber-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#C96B00] font-medium">
                         <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                         <span>Bertindih blok sebelum</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
+                      <span className="inline-flex items-center gap-1 text-[#1F7A36] font-medium">
                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                         <span>Sah</span>
                       </span>
@@ -643,7 +643,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
                       onClick={() => handleDeleteSlot(slot.id)}
                       disabled={activeGrid.slots.length <= 1}
                       title={`Padam blok ${slot.label}`}
-                      className="p-1 text-slate-400 hover:text-red-600 disabled:opacity-30 rounded transition-colors"
+                      className="p-1.5 text-[#8E8E93] hover:text-[#FF3B30] hover:bg-[#FF3B30]/10 disabled:opacity-30 rounded-full transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
