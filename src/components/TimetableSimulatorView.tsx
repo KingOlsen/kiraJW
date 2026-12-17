@@ -14,22 +14,22 @@ interface TimetableSimulatorViewProps {
 
 function getSubjectTone(subject: string): string {
   const s = subject.toUpperCase();
-  if (!s) return 'bg-white/95 text-slate-400 border-[#BDD3E8]';
-  if (s.includes('BM')) return 'bg-[#007AFF] text-white border-[#0062CC] shadow-xs';
-  if (s.includes('BI')) return 'bg-[#5856D6] text-white border-[#4341B5] shadow-xs';
-  if (s.includes('MT') || s.includes('MAT')) return 'bg-[#FFCC00] text-[#1C1C1E] border-[#E0B200] shadow-xs';
-  if (s.includes('SN') || s.includes('SAINS')) return 'bg-[#34C759] text-white border-[#24A146] shadow-xs';
+  if (!s) return 'bg-white/95 text-slate-400 border-[#BFCAD6]';
+  if (s.includes('BM')) return 'bg-[#80BDFF] text-[#0A2540] border-[#4CA2FF] shadow-xs';
+  if (s.includes('BI')) return 'bg-[#ABAAEB] text-[#1A1852] border-[#8482E0] shadow-xs';
+  if (s.includes('MT') || s.includes('MAT')) return 'bg-[#FFE680] text-[#3B2E00] border-[#F0C830] shadow-xs';
+  if (s.includes('SN') || s.includes('SAINS')) return 'bg-[#96E3AA] text-[#0B3B1A] border-[#5ED17D] shadow-xs';
   if (s.includes('PAI') || s.includes('PI') || s.includes('MORAL') || s.includes('TASMIK'))
-    return 'bg-[#00B8A9] text-white border-[#009488] shadow-xs';
-  if (s === 'PPK') return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#D1D1D6]';
-  if (s === 'ADM') return 'bg-[#8CD91A] text-[#1C1C1E] border-[#73B810] shadow-xs';
-  if (s.includes('ROLL CALL')) return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#D1D1D6]';
-  if (s.includes('PJ') || s.includes('PK')) return 'bg-[#FF6B00] text-white border-[#D95900] shadow-xs';
-  if (s.includes('SEJ') || s.includes('GEO')) return 'bg-[#A2845E] text-white border-[#856A48] shadow-xs';
+    return 'bg-[#80DCD4] text-[#083834] border-[#4AC7BC] shadow-xs';
+  if (s === 'PPK') return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#C7C7CC]';
+  if (s === 'ADM') return 'bg-[#C6EC8D] text-[#233B06] border-[#9FD94C] shadow-xs';
+  if (s.includes('ROLL CALL')) return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#C7C7CC]';
+  if (s.includes('PJ') || s.includes('PK')) return 'bg-[#FFB580] text-[#4A1D00] border-[#FF9447] shadow-xs';
+  if (s.includes('SEJ') || s.includes('GEO')) return 'bg-[#D1C2AE] text-[#36291A] border-[#B8A084] shadow-xs';
   if (s.includes('SENI') || s.includes('MUZIK') || s.includes('PSV') || s.includes('RBT') || s.includes('KH'))
-    return 'bg-[#FF2D55] text-white border-[#D61E42] shadow-xs';
-  if (s.includes('PERHIMPUNAN')) return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#D1D1D6]';
-  return 'bg-[#AF52DE] text-white border-[#9038BE] shadow-xs';
+    return 'bg-[#FF96AA] text-[#4F0718] border-[#FA6682] shadow-xs';
+  if (s.includes('PERHIMPUNAN')) return 'bg-[#E5E5EA] text-[#1C1C1E] border-[#C7C7CC]';
+  return 'bg-[#D7A8EF] text-[#380D4F] border-[#BF7CE3] shadow-xs';
 }
 
 export const TimetableSimulatorView: React.FC<TimetableSimulatorViewProps> = ({
